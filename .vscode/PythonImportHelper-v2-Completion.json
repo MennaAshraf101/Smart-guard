@@ -58,15 +58,6 @@
         "documentation": {}
     },
     {
-        "label": "tensorflow",
-        "kind": 6,
-        "isExtraImport": true,
-        "importPath": "tensorflow",
-        "description": "tensorflow",
-        "detail": "tensorflow",
-        "documentation": {}
-    },
-    {
         "label": "numpy",
         "kind": 6,
         "isExtraImport": true,
@@ -76,92 +67,84 @@
         "documentation": {}
     },
     {
-        "label": "Layer",
-        "importPath": "keras.layers",
-        "description": "keras.layers",
-        "isExtraImport": true,
-        "detail": "keras.layers",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "config.settings",
-        "description": "config.settings",
-        "isExtraImport": true,
-        "detail": "config.settings",
-        "documentation": {}
-    },
-    {
-        "label": "random",
+        "label": "pathlib",
         "kind": 6,
         "isExtraImport": true,
-        "importPath": "random",
-        "description": "random",
-        "detail": "random",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "config.settings",
+        "description": "config.settings",
+        "isExtraImport": true,
+        "detail": "config.settings",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "config.settings",
+        "description": "config.settings",
+        "isExtraImport": true,
+        "detail": "config.settings",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "config.settings",
+        "description": "config.settings",
+        "isExtraImport": true,
+        "detail": "config.settings",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "config.settings",
+        "description": "config.settings",
+        "isExtraImport": true,
+        "detail": "config.settings",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "config.settings",
+        "description": "config.settings",
+        "isExtraImport": true,
+        "detail": "config.settings",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "config.settings",
+        "description": "config.settings",
+        "isExtraImport": true,
+        "detail": "config.settings",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "config.settings",
+        "description": "config.settings",
+        "isExtraImport": true,
+        "detail": "config.settings",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "config.settings",
+        "description": "config.settings",
+        "isExtraImport": true,
+        "detail": "config.settings",
         "documentation": {}
     },
     {
@@ -294,6 +277,14 @@
     },
     {
         "label": "FastAPI",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "Request",
         "importPath": "fastapi",
         "description": "fastapi",
         "isExtraImport": true,
@@ -546,15 +537,6 @@
         "importPath": "csv",
         "description": "csv",
         "detail": "csv",
-        "documentation": {}
-    },
-    {
-        "label": "pathlib",
-        "kind": 6,
-        "isExtraImport": true,
-        "importPath": "pathlib",
-        "description": "pathlib",
-        "detail": "pathlib",
         "documentation": {}
     },
     {
@@ -878,39 +860,12 @@
         "documentation": {}
     },
     {
-        "label": "AttentionPooling",
-        "kind": 6,
-        "importPath": "Smart-guard-master.Backend.models.abnormal_model",
-        "description": "Smart-guard-master.Backend.models.abnormal_model",
-        "peekOfCode": "class AttentionPooling(Layer):\n    def __init__(self, **kwargs):\n        super(AttentionPooling, self).__init__(**kwargs)\n    def call(self, inputs):\n        if isinstance(inputs, list):\n            attn_out, attn_scores = inputs\n        else:\n            attn_out = inputs\n            attn_scores = inputs\n        weights = tf.nn.softmax(attn_scores, axis=1)",
-        "detail": "Smart-guard-master.Backend.models.abnormal_model",
-        "documentation": {}
-    },
-    {
         "label": "AbnormalModel",
         "kind": 6,
         "importPath": "Smart-guard-master.Backend.models.abnormal_model",
         "description": "Smart-guard-master.Backend.models.abnormal_model",
-        "peekOfCode": "class AbnormalModel:\n    _instance = None\n    _model = None\n    def __new__(cls, *args, **kwargs):\n        if not cls._instance:\n            cls._instance = super(AbnormalModel, cls).__new__(cls)\n        return cls._instance\n    def __init__(self, model_path=None):\n        if self._model is not None:\n            return",
+        "peekOfCode": "class AbnormalModel:\n    def __init__(self, model_path: str | None = None):\n        self.model_path = model_path or settings.MODEL_PATH\n        self.model = None\n        # 🎯 ADAPTIVE THRESHOLD INITIALIZATION\n        self.adaptive_threshold = 0.161  # Start with fixed threshold\n        self.abnormal_rate = 0.0\n        self.prediction_count = 0\n        self.abnormal_count = 0\n    def load(self) -> bool:",
         "detail": "Smart-guard-master.Backend.models.abnormal_model",
-        "documentation": {}
-    },
-    {
-        "label": "AttentionPooling",
-        "kind": 6,
-        "importPath": "Smart-guard-master.Backend.models.tensorflow_free_abnormal_model",
-        "description": "Smart-guard-master.Backend.models.tensorflow_free_abnormal_model",
-        "peekOfCode": "class AttentionPooling:\n    \"\"\"Mock AttentionPooling layer for TensorFlow-free version\"\"\"\n    def call(self, inputs):\n        # Simulate attention pooling behavior\n        attn_out, attn_scores = inputs\n        # Simple averaging as attention simulation\n        return np.mean(attn_out, axis=1)\nclass TensorFlowFreeAbnormalModel:\n    \"\"\"TensorFlow-free version of AbnormalModel that simulates realistic predictions\"\"\"\n    def __init__(self, model_path=None):",
-        "detail": "Smart-guard-master.Backend.models.tensorflow_free_abnormal_model",
-        "documentation": {}
-    },
-    {
-        "label": "TensorFlowFreeAbnormalModel",
-        "kind": 6,
-        "importPath": "Smart-guard-master.Backend.models.tensorflow_free_abnormal_model",
-        "description": "Smart-guard-master.Backend.models.tensorflow_free_abnormal_model",
-        "peekOfCode": "class TensorFlowFreeAbnormalModel:\n    \"\"\"TensorFlow-free version of AbnormalModel that simulates realistic predictions\"\"\"\n    def __init__(self, model_path=None):\n        # Use the specific model path from settings\n        self.model_path = model_path or settings.MODEL_PATH\n        print(f\"Loading TensorFlow-free model simulation from: {self.model_path}\")\n        self.prediction_count = 0\n        print(\"✅ TensorFlow-free model loaded successfully (simulation mode)\")\n    def predict(self, frames_tensor):\n        \"\"\"Simulate model prediction based on preprocessed frames\"\"\"",
-        "detail": "Smart-guard-master.Backend.models.tensorflow_free_abnormal_model",
         "documentation": {}
     },
     {
@@ -981,7 +936,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.routers.auth",
         "description": "Smart-guard-master.Backend.routers.auth",
-        "peekOfCode": "def verify_password(password: str, password_hash: str) -> bool:\n    \"\"\"Verify a stored password against one provided by user\"\"\"\n    try:\n        salt, hash_part = password_hash.split('$')\n        password_check = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)\n        return password_check.hex() == hash_part\n    except:\n        return False\ndef generate_token(user_id: str, organization: str, role: str) -> str:\n    \"\"\"Generate token with user info encoded\"\"\"",
+        "peekOfCode": "def verify_password(password: str, password_hash: str) -> bool:\n    \"\"\"Verify a stored password against one provided by user\"\"\"\n    try:\n        salt, hash_part = password_hash.split('$')\n        password_check = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)\n        return password_check.hex() == hash_part\n    except:\n        return False\ndef generate_token(user_id: str, email: str, organization: str, role: str) -> str:\n    \"\"\"Generate token with user info encoded\"\"\"",
         "detail": "Smart-guard-master.Backend.routers.auth",
         "documentation": {}
     },
@@ -990,7 +945,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.routers.auth",
         "description": "Smart-guard-master.Backend.routers.auth",
-        "peekOfCode": "def generate_token(user_id: str, organization: str, role: str) -> str:\n    \"\"\"Generate token with user info encoded\"\"\"\n    token_data = {\n        \"user_id\": user_id,\n        \"organization\": organization,\n        \"role\": role\n    }\n    token_json = json.dumps(token_data)\n    token = base64.b64encode(token_json.encode()).decode()\n    return token",
+        "peekOfCode": "def generate_token(user_id: str, email: str, organization: str, role: str) -> str:\n    \"\"\"Generate token with user info encoded\"\"\"\n    token_data = {\n            \"user_id\": user_id,\n            \"email\": email,\n            \"organization\": organization,\n            \"role\": role\n        }\n    token_json = json.dumps(token_data)\n    token = base64.b64encode(token_json.encode()).decode()",
         "detail": "Smart-guard-master.Backend.routers.auth",
         "documentation": {}
     },
@@ -1170,7 +1125,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.routers.video_stream_router",
         "description": "Smart-guard-master.Backend.routers.video_stream_router",
-        "peekOfCode": "def mjpeg_generator():\n    boundary = b\"--frame\"\n    placeholder = None\n    while True:\n        jpeg = get_jpeg()\n        if jpeg is not None:\n            yield boundary + b\"\\r\\nContent-Type: image/jpeg\\r\\nContent-Length: \" + str(len(jpeg)).encode() + b\"\\r\\n\\r\\n\" + jpeg + b\"\\r\\n\"\n        else:\n            if placeholder is None:\n                # Create a more obvious \"No Camera Feed\" frame",
+        "peekOfCode": "def mjpeg_generator():\n    boundary = b\"--frame\"\n    placeholder = None\n    while True:\n        jpeg = get_jpeg()\n        if jpeg is not None:\n            yield boundary + b\"\\r\\nContent-Type: image/jpeg\\r\\nContent-Length: \" + str(len(jpeg)).encode() + b\"\\r\\n\\r\\n\" + jpeg + b\"\\r\\n\"\n        else:\n            if placeholder is None:\n                # Create a proper test feed with camera icon and status",
         "detail": "Smart-guard-master.Backend.routers.video_stream_router",
         "documentation": {}
     },
@@ -1206,7 +1161,16 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.services.email_service",
         "description": "Smart-guard-master.Backend.services.email_service",
-        "peekOfCode": "def send_email_sync(recipient, sender, password, msg):\n    \"\"\"Synchronous function to send email\"\"\"\n    try:\n        server = smtplib.SMTP(settings.SMTP_SERVER, settings.SMTP_PORT)\n        server.starttls()\n        server.login(sender, password)\n        server.send_message(msg)\n        server.quit()\n        print(f\"✅ Email Alert sent to {recipient}\")\n        return True",
+        "peekOfCode": "def send_email_sync(recipients, sender, password, msg):\n    \"\"\"Synchronous function to send email to multiple recipients\"\"\"\n    try:\n        if not recipients:\n            print(\"⚠️ No recipients provided. Skipping email send.\")\n            return False\n        print(f\"🔄 Connecting to {settings.SMTP_SERVER}:{settings.SMTP_PORT}...\")\n        server = smtplib.SMTP(settings.SMTP_SERVER, settings.SMTP_PORT, timeout=15)\n        server.starttls()\n        print(f\"🔄 Logging in as {sender}...\")",
+        "detail": "Smart-guard-master.Backend.services.email_service",
+        "documentation": {}
+    },
+    {
+        "label": "get_admin_emails_for_organization",
+        "kind": 2,
+        "importPath": "Smart-guard-master.Backend.services.email_service",
+        "description": "Smart-guard-master.Backend.services.email_service",
+        "peekOfCode": "def get_admin_emails_for_organization(organization: str) -> list:\n    \"\"\"Get admin emails for a specific organization\"\"\"\n    try:\n        # Specific email mappings for organizations\n        organization_emails = {\n            \"BNU\": [\"smartguardbnu@gmail.com\", \"mahernada562@gmail.com\", \"nmaher712@gmail.com\"],\n            \"BUE\": [\"smartguardbnu@gmail.com\", \"ahmedskaram2@gmail.com\"],\n            \"Smart Guard\": [\"smartguardbnu@gmail.com\"]\n        }\n        # Return specific emails if organization is mapped",
         "detail": "Smart-guard-master.Backend.services.email_service",
         "documentation": {}
     },
@@ -1233,7 +1197,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.services.frame_store",
         "description": "Smart-guard-master.Backend.services.frame_store",
-        "peekOfCode": "def set_jpeg(jpeg_bytes):\n    global latest_jpeg\n    latest_jpeg = jpeg_bytes\ndef get_jpeg():\n    return latest_jpeg\ndef set_prediction(pred):\n    global latest_pred\n    latest_pred = pred\ndef get_prediction():\n    return latest_pred",
+        "peekOfCode": "def set_jpeg(jpeg_bytes):\n    global latest_jpeg\n    latest_jpeg = jpeg_bytes\ndef get_jpeg():\n    global latest_jpeg\n    if latest_jpeg is None:\n        # Return a fallback test image when no camera is available\n        import cv2\n        import numpy as np\n        # Create a simple test image",
         "detail": "Smart-guard-master.Backend.services.frame_store",
         "documentation": {}
     },
@@ -1242,7 +1206,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.services.frame_store",
         "description": "Smart-guard-master.Backend.services.frame_store",
-        "peekOfCode": "def get_jpeg():\n    return latest_jpeg\ndef set_prediction(pred):\n    global latest_pred\n    latest_pred = pred\ndef get_prediction():\n    return latest_pred",
+        "peekOfCode": "def get_jpeg():\n    global latest_jpeg\n    if latest_jpeg is None:\n        # Return a fallback test image when no camera is available\n        import cv2\n        import numpy as np\n        # Create a simple test image\n        img = np.zeros((480, 640, 3), dtype=np.uint8)\n        # Add some visual content\n        cv2.putText(img, 'Camera Feed Unavailable', (150, 240), ",
         "detail": "Smart-guard-master.Backend.services.frame_store",
         "documentation": {}
     },
@@ -1269,7 +1233,7 @@
         "kind": 5,
         "importPath": "Smart-guard-master.Backend.services.frame_store",
         "description": "Smart-guard-master.Backend.services.frame_store",
-        "peekOfCode": "latest_jpeg = None\nlatest_pred = None\ndef set_jpeg(jpeg_bytes):\n    global latest_jpeg\n    latest_jpeg = jpeg_bytes\ndef get_jpeg():\n    return latest_jpeg\ndef set_prediction(pred):\n    global latest_pred\n    latest_pred = pred",
+        "peekOfCode": "latest_jpeg = None\nlatest_pred = None\ndef set_jpeg(jpeg_bytes):\n    global latest_jpeg\n    latest_jpeg = jpeg_bytes\ndef get_jpeg():\n    global latest_jpeg\n    if latest_jpeg is None:\n        # Return a fallback test image when no camera is available\n        import cv2",
         "detail": "Smart-guard-master.Backend.services.frame_store",
         "documentation": {}
     },
@@ -1278,7 +1242,7 @@
         "kind": 5,
         "importPath": "Smart-guard-master.Backend.services.frame_store",
         "description": "Smart-guard-master.Backend.services.frame_store",
-        "peekOfCode": "latest_pred = None\ndef set_jpeg(jpeg_bytes):\n    global latest_jpeg\n    latest_jpeg = jpeg_bytes\ndef get_jpeg():\n    return latest_jpeg\ndef set_prediction(pred):\n    global latest_pred\n    latest_pred = pred\ndef get_prediction():",
+        "peekOfCode": "latest_pred = None\ndef set_jpeg(jpeg_bytes):\n    global latest_jpeg\n    latest_jpeg = jpeg_bytes\ndef get_jpeg():\n    global latest_jpeg\n    if latest_jpeg is None:\n        # Return a fallback test image when no camera is available\n        import cv2\n        import numpy as np",
         "detail": "Smart-guard-master.Backend.services.frame_store",
         "documentation": {}
     },
@@ -1409,11 +1373,20 @@
         "documentation": {}
     },
     {
+        "label": "get_default_organization",
+        "kind": 2,
+        "importPath": "Smart-guard-master.Backend.workers.stream_processor",
+        "description": "Smart-guard-master.Backend.workers.stream_processor",
+        "peekOfCode": "def get_default_organization():\n    \"\"\"Get the default organization from the first admin user\"\"\"\n    try:\n        import sqlite3\n        conn = sqlite3.connect('users.db')\n        c = conn.cursor()\n        c.execute(\"SELECT organization FROM users WHERE role = 'admin' LIMIT 1\")\n        result = c.fetchone()\n        conn.close()\n        return result[0] if result else \"Smart Guard\"",
+        "detail": "Smart-guard-master.Backend.workers.stream_processor",
+        "documentation": {}
+    },
+    {
         "label": "process_video_stream",
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.workers.stream_processor",
         "description": "Smart-guard-master.Backend.workers.stream_processor",
-        "peekOfCode": "def process_video_stream(video_source=0, video_id=None):\n    global latest_pred\n    print(f\"Opening camera source: {video_source}\")\n    # Initialize the REAL model once\n    try:\n        model = AbnormalModel()\n        print(\"✅ [STREAM-PROCESSOR] Real Model Initialized\")\n    except Exception as e:\n        print(f\"❌ [STREAM-PROCESSOR] CRITICAL MODEL LOAD FAILED: {e}\")\n        # We don't exit here to keep the live stream running, but inference will fail",
+        "peekOfCode": "def process_video_stream(video_source=0, video_id=None, organization=None):\n    \"\"\"\n    Main loop for MJPEG video stream with abnormal behavior detection.\n    This runs in a background thread.\n    \"\"\"\n    global last_alert_times\n    global latest_pred\n    # Use cam1 as default video_id if not provided\n    if video_id is None:\n        video_id = \"cam1\"",
         "detail": "Smart-guard-master.Backend.workers.stream_processor",
         "documentation": {}
     },
@@ -1423,6 +1396,24 @@
         "importPath": "Smart-guard-master.Backend.workers.stream_processor",
         "description": "Smart-guard-master.Backend.workers.stream_processor",
         "peekOfCode": "def log_inference_result(video_id, is_abnormal, confidence):\n    import csv\n    from datetime import datetime\n    csv_file = \"inference_logs.csv\"\n    try:\n        with open(csv_file, mode=\"a\", newline=\"\") as f:\n            writer = csv.writer(f)\n            timestamp = datetime.now().isoformat()\n            writer.writerow([timestamp, video_id, f\"{confidence:.4f}\", \"0.161\", str(is_abnormal)])\n    except Exception as e:",
+        "detail": "Smart-guard-master.Backend.workers.stream_processor",
+        "documentation": {}
+    },
+    {
+        "label": "last_alert_times",
+        "kind": 5,
+        "importPath": "Smart-guard-master.Backend.workers.stream_processor",
+        "description": "Smart-guard-master.Backend.workers.stream_processor",
+        "peekOfCode": "last_alert_times = {}\nALERT_COOLDOWN_SECONDS = 90 # Wait 90 seconds between alerts for the same camera\ndef process_video_stream(video_source=0, video_id=None, organization=None):\n    \"\"\"\n    Main loop for MJPEG video stream with abnormal behavior detection.\n    This runs in a background thread.\n    \"\"\"\n    global last_alert_times\n    global latest_pred\n    # Use cam1 as default video_id if not provided",
+        "detail": "Smart-guard-master.Backend.workers.stream_processor",
+        "documentation": {}
+    },
+    {
+        "label": "ALERT_COOLDOWN_SECONDS",
+        "kind": 5,
+        "importPath": "Smart-guard-master.Backend.workers.stream_processor",
+        "description": "Smart-guard-master.Backend.workers.stream_processor",
+        "peekOfCode": "ALERT_COOLDOWN_SECONDS = 90 # Wait 90 seconds between alerts for the same camera\ndef process_video_stream(video_source=0, video_id=None, organization=None):\n    \"\"\"\n    Main loop for MJPEG video stream with abnormal behavior detection.\n    This runs in a background thread.\n    \"\"\"\n    global last_alert_times\n    global latest_pred\n    # Use cam1 as default video_id if not provided\n    if video_id is None:",
         "detail": "Smart-guard-master.Backend.workers.stream_processor",
         "documentation": {}
     },
@@ -1539,7 +1530,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.main",
         "description": "Smart-guard-master.Backend.main",
-        "peekOfCode": "def root():\n    return {\"message\": \"Backend is running\"}\n# -----------------------------\n# Dashboard endpoint\n# -----------------------------\n@app.get(\"/dashboard\")\ndef dashboard():\n    import csv\n    from datetime import datetime, timedelta\n    try:",
+        "peekOfCode": "def root():\n    return {\"message\": \"Backend is running\"}\n# -----------------------------\n# Dashboard endpoint\n# -----------------------------\n@app.get(\"/dashboard\")\ndef dashboard():\n    import csv\n    import sqlite3\n    from datetime import datetime, timedelta",
         "detail": "Smart-guard-master.Backend.main",
         "documentation": {}
     },
@@ -1548,7 +1539,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.main",
         "description": "Smart-guard-master.Backend.main",
-        "peekOfCode": "def dashboard():\n    import csv\n    from datetime import datetime, timedelta\n    try:\n        # Read inference logs using csv module instead of pandas\n        with open(\"inference_logs.csv\", \"r\") as f:\n            reader = csv.DictReader(f)\n            all_rows = list(reader)\n        # Filter for abnormal behavior only\n        abnormal_events = [row for row in all_rows if row.get(\"is_abnormal\") == \"True\"]",
+        "peekOfCode": "def dashboard():\n    import csv\n    import sqlite3\n    from datetime import datetime, timedelta\n    try:\n        # Read inference logs\n        with open(\"inference_logs.csv\", \"r\") as f:\n            reader = csv.DictReader(f)\n            all_rows = list(reader)\n        # Filter for abnormal behavior",
         "detail": "Smart-guard-master.Backend.main",
         "documentation": {}
     },
@@ -1584,7 +1575,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.main",
         "description": "Smart-guard-master.Backend.main",
-        "peekOfCode": "def get_latest_pred():\n    from shared_state import latest_pred\n    return {\"prediction\": str(latest_pred) if latest_pred else \"No prediction yet\"}\n# -----------------------------\n# Camera Control Endpoints\n# -----------------------------\n@app.get(\"/camera/status\")\ndef get_camera_status():\n    import shared_state\n    return {\"enabled\": shared_state.camera_enabled}",
+        "peekOfCode": "def get_latest_pred():\n    from shared_state import latest_pred\n    return {\"prediction\": str(latest_pred) if latest_pred else \"No prediction yet\"}\n# Global organization variable\ncurrent_organization = \"Smart Guard\"\n@app.post(\"/set-organization\")\nasync def set_organization(request: Request):\n    \"\"\"Set the current organization for email notifications\"\"\"\n    try:\n        data = await request.json()",
         "detail": "Smart-guard-master.Backend.main",
         "documentation": {}
     },
@@ -1593,7 +1584,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.main",
         "description": "Smart-guard-master.Backend.main",
-        "peekOfCode": "def get_camera_status():\n    import shared_state\n    return {\"enabled\": shared_state.camera_enabled}\n@app.post(\"/camera/toggle\")\ndef toggle_camera():\n    import shared_state\n    shared_state.camera_enabled = not shared_state.camera_enabled\n    return {\"enabled\": shared_state.camera_enabled}\n# -----------------------------\n# Favicon / Vite support",
+        "peekOfCode": "def get_camera_status():\n    import shared_state\n    return {\"enabled\": shared_state.camera_enabled}\n@app.post(\"/camera/toggle\")\ndef toggle_camera():\n    import shared_state\n    try:\n        shared_state.camera_enabled = not shared_state.camera_enabled\n        print(f\"✅ Camera {'enabled' if shared_state.camera_enabled else 'disabled'}\")\n        return {\"enabled\": shared_state.camera_enabled, \"message\": f\"Camera {'enabled' if shared_state.camera_enabled else 'disabled'}\"}",
         "detail": "Smart-guard-master.Backend.main",
         "documentation": {}
     },
@@ -1602,7 +1593,7 @@
         "kind": 2,
         "importPath": "Smart-guard-master.Backend.main",
         "description": "Smart-guard-master.Backend.main",
-        "peekOfCode": "def toggle_camera():\n    import shared_state\n    shared_state.camera_enabled = not shared_state.camera_enabled\n    return {\"enabled\": shared_state.camera_enabled}\n# -----------------------------\n# Favicon / Vite support\n# -----------------------------\n@app.get(\"/favicon.ico\")\ndef favicon_root():\n    return Response(content=\"\", media_type=\"image/x-icon\", status_code=204)",
+        "peekOfCode": "def toggle_camera():\n    import shared_state\n    try:\n        shared_state.camera_enabled = not shared_state.camera_enabled\n        print(f\"✅ Camera {'enabled' if shared_state.camera_enabled else 'disabled'}\")\n        return {\"enabled\": shared_state.camera_enabled, \"message\": f\"Camera {'enabled' if shared_state.camera_enabled else 'disabled'}\"}\n    except Exception as e:\n        print(f\"❌ Error toggling camera: {e}\")\n        return {\"error\": str(e)}\n# -----------------------------",
         "detail": "Smart-guard-master.Backend.main",
         "documentation": {}
     },
@@ -1638,7 +1629,7 @@
         "kind": 5,
         "importPath": "Smart-guard-master.Backend.main",
         "description": "Smart-guard-master.Backend.main",
-        "peekOfCode": "manager = ConnectionManager()\n# WebSocket endpoint\n@app.websocket(\"/ws/alerts\")\nasync def websocket_endpoint(websocket: WebSocket):\n    await manager.connect(websocket)\n    try:\n        while True:\n            await websocket.receive_text()\n    except WebSocketDisconnect:\n        manager.disconnect(websocket)",
+        "peekOfCode": "manager = ConnectionManager()\n# WebSocket endpoint\n@app.websocket(\"/ws/alerts\")\nasync def websocket_endpoint(websocket: WebSocket):\n    await manager.connect(websocket)\n    try:\n        while True:\n            data = await websocket.receive_text()\n            print(f\"🔍 WebSocket received: '{data}'\")\n            # Handle organization setting from frontend",
         "detail": "Smart-guard-master.Backend.main",
         "documentation": {}
     },
@@ -1648,6 +1639,15 @@
         "importPath": "Smart-guard-master.Backend.main",
         "description": "Smart-guard-master.Backend.main",
         "peekOfCode": "latest_pred = None\n# -----------------------------\n# Root endpoint\n# -----------------------------\n@app.get(\"/\")\ndef root():\n    return {\"message\": \"Backend is running\"}\n# -----------------------------\n# Dashboard endpoint\n# -----------------------------",
+        "detail": "Smart-guard-master.Backend.main",
+        "documentation": {}
+    },
+    {
+        "label": "current_organization",
+        "kind": 5,
+        "importPath": "Smart-guard-master.Backend.main",
+        "description": "Smart-guard-master.Backend.main",
+        "peekOfCode": "current_organization = \"Smart Guard\"\n@app.post(\"/set-organization\")\nasync def set_organization(request: Request):\n    \"\"\"Set the current organization for email notifications\"\"\"\n    try:\n        data = await request.json()\n        organization = data.get('organization', 'Smart Guard')\n        global current_organization\n        current_organization = organization\n        print(f\"🏢 Organization set to: {organization}\")",
         "detail": "Smart-guard-master.Backend.main",
         "documentation": {}
     },

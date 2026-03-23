@@ -2,8 +2,8 @@ import './Features.css';
 
 const FEATURES = [
   {
-    title: 'تسجيل عالي الجودة',
-    description: 'تسجيل فيديو عالي الدقة مع وضوح الليل قدرات رؤية للمراقبة على مدار الساعة طوال أيام الأسبوع.',
+    title: 'فيديو عالي الجودة',
+    description: ' فيديو عالي الدقة مع وضوح الليل قدرات رؤية للمراقبة على مدار الساعة طوال أيام الأسبوع.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M23 7l-7 5 7 5V7z" />
@@ -54,7 +54,7 @@ const FEATURES = [
   },
   {
     title: 'بث مباشر عن بُعد',
-    description: 'شاهد بثًا مباشرًا لما يراه روبوتك بالضبط، في أي وقت ومن أي مكان، عبر تطبيقنا المحمول الآمن.',
+    description: 'شاهد بثًا مباشرًا لما تراه الكاميرا بالضبط، في أي وقت ومن أي مكان .',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M5 12.55a11 11 0 0 1 14.08 0" />

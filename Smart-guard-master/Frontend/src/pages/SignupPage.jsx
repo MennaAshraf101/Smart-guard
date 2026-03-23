@@ -26,9 +26,81 @@ function SignupPage() {
     role: 'security_man', // 'admin' or 'security_man'
     organization: '',
   });
+  const [passwordStrength, setPasswordStrength] = useState({
+    score: 0,
+    label: '',
+    color: '',
+    requirements: {
+      length: false,
+      hasUpper: false,
+      hasLower: false,
+      hasNumber: false,
+      hasSpecial: false
+    }
+  });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  /**
+   * Validates password strength and updates state
+   * @param {string} password - Password to validate
+   */
+  const checkPasswordStrength = (password) => {
+    if (!password) {
+      setPasswordStrength({
+        score: 0, label: '', color: '',
+        requirements: { length: false, hasUpper: false, hasLower: false, hasNumber: false, hasSpecial: false }
+      });
+      return;
+    }
+
+    const reqs = {
+      length: password.length >= 8,
+      hasUpper: /[A-Z]/.test(password),
+      hasLower: /[a-z]/.test(password),
+      hasNumber: /[0-9]/.test(password),
+      hasSpecial: /[^A-Za-z0-9]/.test(password)
+    };
+
+    let score = 0;
+    if (reqs.length) score++;
+    if (reqs.hasUpper) score++;
+    if (reqs.hasLower) score++;
+    if (reqs.hasNumber) score++;
+    if (reqs.hasSpecial) score++;
+
+    let label = '';
+    let color = '';
+
+    switch (score) {
+      case 0:
+      case 1:
+        label = 'ضعيفة جداً';
+        color = '#ef4444'; // Red
+        break;
+      case 2:
+        label = 'ضعيفة';
+        color = '#f97316'; // Orange
+        break;
+      case 3:
+        label = 'متوسطة';
+        color = '#eab308'; // Yellow
+        break;
+      case 4:
+        label = 'قوية';
+        color = '#22c55e'; // Green
+        break;
+      case 5:
+        label = 'قوية جداً';
+        color = '#10b981'; // Emerald
+        break;
+      default:
+        break;
+    }
+
+    setPasswordStrength({ score, label, color, requirements: reqs });
+  };
 
   /**
    * Validates form inputs
@@ -54,8 +126,8 @@ function SignupPage() {
     // Password validation
     if (!formData.password) {
       newErrors.password = 'كلمة المرور مطلوبة';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+    } else if (passwordStrength.score < 3) {
+      newErrors.password = 'يرجى استخدام كلمة مرور أقوى (متوسطة على الأقل)';
     }
     
     // Confirm password validation
@@ -89,6 +161,7 @@ function SignupPage() {
     
     try {
       // Call signup service
+      console.log('Calling signup service with:', formData);
       const result = await authService.signup({
         name: formData.name,
         email: formData.email,
@@ -97,10 +170,22 @@ function SignupPage() {
         organization: formData.organization
       });
       
+      console.log('Signup service returned:', result);
+      console.log('Result.user:', result.user);
+      console.log('Result.status:', result.status);
+      console.log('Result.request_id:', result.request_id);
+      
       // Redirect to dashboard or show success message
-      if (result.user) {
+      if (result.status === 'pending' || result.request_id) {
+        console.log('Redirecting to pending page...');
+        // Store user data for the pending page
+        localStorage.setItem('pendingSignup', JSON.stringify(formData));
+        navigate('/signup-pending', { state: { userData: formData } });
+      } else if (result.user) {
+        console.log('Redirecting to dashboard...');
         navigate('/dashboard');
-      } else if (result.status === 'pending') {
+      } else {
+        console.log('Unknown result state, setting success flag');
         setIsSuccess(true);
       }
     } catch (error) {
@@ -109,10 +194,12 @@ function SignupPage() {
       // Parse backend error message to provide helpful feedback
       let errorMsg = error.message || 'حدث خطأ أثناء التسجيل';
       
-      if (errorMsg.includes('مسجل بالفعل')) {
-        errorMsg = '⚠️ هذا البريد الإلكتروني مسجل بالفعل. يرجى استخدام بريد إلكتروني آخر أو تسجيل الدخول إذا كان لديك حساب';
-      } else if (errorMsg.includes('معلق')) {
-        errorMsg = '⏳ طلبك قيد الانتظار. يرجى الانتظار حتى يوافق المسؤول على حسابك';
+      if (errorMsg.includes('مسجل بالفعل') || errorMsg.includes('سوبابيس') || errorMsg.includes('محلياً')) {
+        if (errorMsg.includes('معلق')) {
+          errorMsg = '⏳ طلبك قيد الانتظار. يرجى الانتظار حتى يوافق المسؤول على حسابك';
+        } else {
+          errorMsg = '⚠️ هذا البريد الإلكتروني مسجل بالفعل. يرجى استخدام بريد إلكتروني آخر أو تسجيل الدخول إذا كان لديك حساب';
+        }
       } else if (errorMsg.includes('خطأ')) {
         errorMsg = '❌ حدث خطأ في التسجيل. يرجى المحاولة مرة أخرى';
       }
@@ -131,6 +218,11 @@ function SignupPage() {
   const handleInputChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     
+    // Check password strength if field is password
+    if (field === 'password') {
+      checkPasswordStrength(value);
+    }
+
     // Clear field error on input
     if (errors[field]) {
       setErrors(prev => {
@@ -243,7 +335,11 @@ function SignupPage() {
                 طلبك قيد المراجعة حالياً من قبل المسؤول. <br />
                 يرجى الانتظار حتى تتم الموافقة على حسابك، ستتمكن من تسجيل الدخول فور تفعيل الحساب.
               </p>
-              <Link to="/login" className="submit-button" style={{ textDecoration: 'none', display: 'inline-block' }}>
+              <Link to="/signup-pending" className="submit-button" style={{ textDecoration: 'none', display: 'inline-block', marginBottom: '1rem' }}>
+                عرض صفحة الانتظار
+              </Link>
+              <br />
+              <Link to="/login" className="switch-auth-link" style={{ textDecoration: 'none' }}>
                 العودة لتسجيل الدخول
               </Link>
             </div>
@@ -402,6 +498,48 @@ function SignupPage() {
                       </svg>
                     </span>
                   </div>
+                  
+                  {/* Password Strength Indicator & Requirements */}
+                  <div className="password-strength-container" style={{ marginTop: '10px' }}>
+                    {formData.password && (
+                      <>
+                        <div className="strength-bar-bg" style={{ height: '6px', backgroundColor: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
+                          <div 
+                            className="strength-bar-fill" 
+                            style={{ 
+                              height: '100%', 
+                              width: `${(passwordStrength.score / 5) * 100}%`, 
+                              backgroundColor: passwordStrength.color,
+                              transition: 'all 0.3s ease'
+                            }} 
+                          />
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5px', fontSize: '0.8rem' }}>
+                          <span style={{ color: passwordStrength.color, fontWeight: 'bold' }}>{passwordStrength.label}</span>
+                          <span style={{ color: '#64748b' }}>قوة كلمة المرور</span>
+                        </div>
+                      </>
+                    )}
+                    
+                    <ul className="password-requirements" style={{ listStyle: 'none', padding: 0, marginTop: '8px', fontSize: '0.75rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px' }}>
+                      <li style={{ color: passwordStrength.requirements.length ? '#10b981' : '#94a3b8' }}>
+                        {passwordStrength.requirements.length ? '✅' : '○'} 8 أحرف على الأقل
+                      </li>
+                      <li style={{ color: passwordStrength.requirements.hasUpper ? '#10b981' : '#94a3b8' }}>
+                        {passwordStrength.requirements.hasUpper ? '✅' : '○'} حرف كبير
+                      </li>
+                      <li style={{ color: passwordStrength.requirements.hasLower ? '#10b981' : '#94a3b8' }}>
+                        {passwordStrength.requirements.hasLower ? '✅' : '○'} حرف صغير
+                      </li>
+                      <li style={{ color: passwordStrength.requirements.hasNumber ? '#10b981' : '#94a3b8' }}>
+                        {passwordStrength.requirements.hasNumber ? '✅' : '○'} رقم واحد
+                      </li>
+                      <li style={{ color: passwordStrength.requirements.hasSpecial ? '#10b981' : '#94a3b8' }}>
+                        {passwordStrength.requirements.hasSpecial ? '✅' : '○'} رمز خاص
+                      </li>
+                    </ul>
+                  </div>
+                  
                   {errors.password && <p className="field-error" role="alert">{errors.password}</p>}
                 </div>
 

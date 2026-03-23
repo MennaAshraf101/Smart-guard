@@ -1,58 +1,20 @@
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Hero.css';
 import cameraImage from '../../assets/images/camera1.png';
-import logoImage from '../../assets/images/LogoU.png';
 import { authService } from '../../services/authService';
+import Navbar from '../Navbar/Navbar';
 
 function Hero({ onDiscoverFeatures, unreadCount = 0, showBell = true }) {
-  const currentUser = authService.getCurrentUser();
   const navigate = useNavigate();
-  const isLoggedIn = !!localStorage.getItem('supabase_token');
-
-  const handleLogout = () => {
-    authService.logout();
-    navigate('/login');
-  };
 
   return (
-    <div className="hero-page" dir="rtl" lang="ar">
-      <header className="hero-header">
-        <div className="hero-header__brand">
-          <img src={logoImage} alt="" className="hero-header__logo-icon" style={{ objectFit: 'cover' }} aria-hidden />
-          <span className="hero-header__brand-name">حارس ذكي</span>
-        </div>
-        <nav className="hero-header__nav" aria-label="الرئيسية">
-          <Link to="/" className="hero-header__link">الرئيسية</Link>
-          <Link to="/Dashboard" className="hero-header__link">لوحة التحكم</Link>
-          {currentUser && currentUser.role === 'admin' && currentUser.email !== 'admin@smartguard.com' && (
-            <Link to="/organization-staff" className="hero-header__link">موظفو المنظمة</Link>
-          )}
-          <Link to="/Monitoring" className="hero-header__link">نظام المراقبة</Link>
-        </nav>
-        <div className="hero-header__actions">
-          {showBell && (
-            <button type="button" className="hero-header__icon-btn" aria-label="الإشعارات">
-              <span className="hero-header__bell-icon" aria-hidden />
-              {unreadCount > 0 && (
-                <span className="hero-header__badge" aria-label={`${unreadCount} إشعارات جديدة`}>
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
-            </button>
-          )}
-          {isLoggedIn ? (
-            <button 
-              onClick={handleLogout} 
-              className="hero-header__login"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
-            >
-              تسجيل الخروج
-            </button>
-          ) : (
-            <Link to="/login" className="hero-header__login">تسجيل الدخول</Link>
-          )}
-        </div>
-      </header>
+    <div className="dashboard-page" dir="rtl" lang="ar">
+      <Navbar 
+        currentPage="home" 
+        showBell={showBell} 
+        unreadCount={unreadCount}
+      />
 
       <section className="hero-main" aria-labelledby="hero-title">
         {/* Particle Effects */}
@@ -99,21 +61,6 @@ function Hero({ onDiscoverFeatures, unreadCount = 0, showBell = true }) {
           />
         </div>
         
-        {/* Down Arrow */}
-        <button 
-          className="hero-scroll-arrow"
-          onClick={() => {
-            const featuresSection = document.getElementById('features');
-            if (featuresSection) {
-              featuresSection.scrollIntoView({ behavior: 'smooth' });
-            }
-          }}
-          aria-label="Scroll to features"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
       </section>
     </div>
   );

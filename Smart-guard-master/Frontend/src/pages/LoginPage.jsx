@@ -67,26 +67,90 @@ function LoginPage() {
       
       // Get user role and navigate to appropriate dashboard
       const user = result.user;
+      
+      // Set organization in backend for email notifications
+      if (user.organization) {
+        try {
+          const response = await fetch('http://127.0.0.1:8001/set-organization', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              organization: user.organization
+            })
+          });
+          
+          if (response.ok) {
+            console.log('✅ Organization set successfully:', user.organization);
+          } else {
+            console.error('❌ Failed to set organization:', user.organization);
+          }
+        } catch (error) {
+          console.error('❌ Error setting organization:', error);
+        }
+      }
+      
       if (user.role === 'admin' && formData.email === 'admin@smartguard.com') {
         navigate('/admin-dashboard');
       } else {
         navigate('/dashboard');
       }
     } catch (error) {
-      console.error('Login failed:', error);
+      console.error('Detailed Login Error:', error);
       
-      // Parse backend error message to provide helpful feedback
-      let errorMsg = error.message || 'حدث خطأ أثناء تسجيل الدخول';
-      
-      if (errorMsg.includes('قيد المراجعة')) {
-        errorMsg = '⏳ حسابك قيد المراجعة من قبل المسؤول. سيتم تفعيله قريباً.';
-      } else if (errorMsg.includes('غير صحيح')) {
-        errorMsg = '❌ البريد الإلكتروني أو كلمة المرور غير صحيحة';
-      } else if (errorMsg.includes('لم يتم العثور')) {
-        errorMsg = '❌ لا يوجد حساب بهذا البريد الإلكتروني';
+      let errorMsg = error.message || '';
+      let finalMsg = '';
+      let technicalDetail = null;
+
+      const lowerMsg = errorMsg.toLowerCase();
+      const hasArabic = /[\u0600-\u06FF]/.test(errorMsg);
+
+      // Priority 1: Check for Pending/Under Review Account FIRST
+      if (lowerMsg.includes('pending') || 
+          lowerMsg.includes('under review') || 
+          lowerMsg.includes('inactive') || 
+          lowerMsg.includes('disabled') || 
+          lowerMsg.includes('not active') || 
+          lowerMsg.includes('activation') || 
+          lowerMsg.includes('wait') || 
+          errorMsg.includes('قيد المراجعة') || 
+          errorMsg.includes('قيد الانتظار') || 
+          errorMsg.includes('غير مفعل') || 
+          errorMsg.includes('تفعيل')) {
+        finalMsg = '⏳ حسابك قيد المراجعة من قبل المسؤول. سيتم تفعيله قريباً.';
+      } 
+      // Priority 2: Check for Email Not Found
+      else if (lowerMsg.includes('email not found') || 
+               lowerMsg.includes('user not found') || 
+               errorMsg.includes('لم يتم العثور')) {
+        finalMsg = '❌ هذا البريد الإلكتروني غير مسجل في النظام';
+      } 
+      // Priority 3: Check for Invalid Credentials (Wrong password)
+      else if (lowerMsg.includes('invalid credentials') || 
+               lowerMsg.includes('invalid login credentials') || 
+               errorMsg.includes('غير صحيح')) {
+        finalMsg = '❌ البريد الإلكتروني أو كلمة المرور غير صحيحة';
+      } 
+      // Priority 4: Check for Network Errors
+      else if (lowerMsg.includes('network error') || 
+               lowerMsg.includes('failed to fetch')) {
+        finalMsg = '🌐 فشل الاتصال بالخادم. تأكد من اتصالك بالإنترنت';
+      } 
+      // Priority 5: If the error is already in Arabic from backend, use it directly with an icon
+      else if (hasArabic) {
+        finalMsg = `❌ ${errorMsg}`;
+      }
+      // Priority 6: Fallback for other English errors
+      else {
+        finalMsg = '❌ فشل تسجيل الدخول. يرجى المحاولة لاحقاً';
+        technicalDetail = errorMsg; // Show technical detail only if it's English and not translated
       }
       
-      setErrors({ form: errorMsg });
+      setErrors({ 
+        form: finalMsg,
+        details: technicalDetail 
+      });
     } finally {
       setIsLoading(false);
     }
@@ -331,9 +395,28 @@ function LoginPage() {
 
             {/* Form-level errors */}
             {errors.form && (
-              <p className="form-error" role="alert">
-                {errors.form}
-              </p>
+              <div className="form-error-container" style={{ 
+                marginTop: '1.5rem', 
+                padding: '1rem', 
+                backgroundColor: 'rgba(239, 68, 68, 0.1)', 
+                borderRight: '4px solid #ef4444',
+                borderRadius: '8px'
+              }}>
+                <p className="form-error" style={{ margin: 0, fontWeight: 'bold', color: '#ef4444' }}>
+                  {errors.form}
+                </p>
+                {errors.details && (
+                  <p className="error-details" style={{ 
+                    margin: '0.3rem 0 0 0', 
+                    fontSize: '0.8rem', 
+                    opacity: 0.8, 
+                    color: '#ef4444',
+                    fontFamily: 'monospace'
+                  }}>
+                    {errors.details}
+                  </p>
+                )}
+              </div>
             )}
 
             {/* Sign up link */}

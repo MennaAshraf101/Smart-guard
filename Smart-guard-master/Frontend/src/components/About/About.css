@@ -114,6 +114,7 @@
   background-color: var(--accent-primary);
   color: white;
   transform: translateY(-2px);
+  cursor: pointer;
 }
 
 /* Tablet: stack columns */

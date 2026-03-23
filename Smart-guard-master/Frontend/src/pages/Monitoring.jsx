@@ -1,25 +1,166 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { authService } from '../services/authService';
 import Footer from '../components/Footer/Footer';
 import '../styles/Monitoring.css';
-import '../components/Hero/Hero.css';
-import logoImage from '../assets/images/LogoU.png';
+import Navbar from '../components/Navbar/Navbar';
+import theatreImage from '../assets/images/theatre.png';
+import playgroundImage from '../assets/images/playground.png';
+import libraryImage from '../assets/images/library.png';
+
+// Separate memoized camera component to prevent re-renders when events change
+const CameraFeed = memo(({ streamKey, handleCameraLoad, handleCameraError }) => {
+  return (
+    <img 
+      src={`http://127.0.0.1:8001/stream/mjpeg?t=${streamKey}`} 
+      alt="Live Camera Feed" 
+      className="camera-feed"
+      crossOrigin="anonymous"
+      onLoad={handleCameraLoad}
+      onError={(e) => {
+        handleCameraError();
+        // Fallback for real MJPEG errors
+        setTimeout(() => {
+          if (e.target) {
+            e.target.src = 'data:image/svg+xml;charset=UTF-8,%3Csvg width=\'640\' height=\'480\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Crect fill=\'%232a2a3a\' width=\'640\' height=\'480\'/%3E%3Ctext x=\'320\' y=\'240\' font-family=\'Arial\' font-size=\'24\' fill=\'%23fff\' text-anchor=\'middle\'%3Eنظام المراقبة%3C/text%3E%3Ctext x=\'320\' y=\'280\' font-family=\'Arial\' font-size=\'18\' fill=\'%23ccc\' text-anchor=\'middle\'%3Eيعمل%3C/text%3E%3Ccircle cx=\'320\' cy=\'340\' r=\'50\' fill=\'none\' stroke=\'%2322c55e\' stroke-width=\'3\'/%3E%3Ccircle cx=\'360\' cy=\'340\' r=\'8\' fill=\'%2322c55e\'/%3E%3Ccircle cx=\'280\' cy=\'340\' r=\'8\' fill=\'%2322c55e\'/%3E%3Ccircle cx=\'320\' cy=\'380\' r=\'8\' fill=\'%2322c55e\'/%3E%3C/svg%3E';
+          }
+        }, 3000);
+      }}
+    />
+  );
+});
 
 function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsConnecting = false, theme, toggleTheme }) {
-  const [showNotifications, setShowNotifications] = useState(false);
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState('score'); // 'score', 'time', 'location'
+  const [useTestVideo, setUseTestVideo] = useState(false); // Toggle for testing
+  const [lastCameraTime, setLastCameraTime] = useState(() => {
+    const saved = localStorage.getItem('lastCameraOnlineTime');
+    return saved ? new Date(saved) : null;
+  });
+  const [cameraStatus, setCameraStatus] = useState('offline'); // 'online', 'offline', 'loading'
+  const [searchQuery, setSearchQuery] = useState(() => {
+    const saved = localStorage.getItem('monitoringSearchQuery');
+    return saved !== null ? saved : '';
+  });
+  const [sortBy, setSortBy] = useState(() => {
+    const saved = localStorage.getItem('monitoringSortBy');
+    return saved !== null ? saved : 'score';
+  }); // 'score', 'time', 'location'
+  const [currentUser, setCurrentUser] = useState(null);
+  const [currentOrg, setCurrentOrg] = useState(null);
+  const [streamKey, setStreamKey] = useState(Date.now());
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(1);
+
+  // Use useCallback to prevent unnecessary re-renders of CameraFeed
+  const handleCameraLoad = React.useCallback(() => {
+    setCameraStatus(prev => prev !== 'online' ? 'online' : prev);
+    const now = new Date();
+    setLastCameraTime(now);
+    localStorage.setItem('lastCameraOnlineTime', now.toISOString());
+  }, []);
+
+  const handleCameraError = React.useCallback(() => {
+    setCameraStatus(prev => prev !== 'offline' ? 'offline' : prev);
+  }, []);
+
+  // Update camera time and status
+  useEffect(() => {
+    const updateCameraTime = () => {
+      if (cameraEnabled) {
+        setCameraStatus(prev => prev !== 'online' ? 'online' : prev);
+      } else {
+        setCameraStatus(prev => prev !== 'offline' ? 'offline' : prev);
+      }
+    };
+
+    if (cameraEnabled) {
+      updateCameraTime();
+    }
+    
+    const interval = cameraEnabled ? setInterval(updateCameraTime, 1000) : null;
+    return () => clearInterval(interval);
+  }, [cameraEnabled]);
+
   const navigate = useNavigate();
-  const currentUser = authService.getCurrentUser();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await authService.getCurrentUser();
+      if (!user) {
+        navigate('/login');
+      } else {
+        setCurrentUser(user);
+        
+        // Ensure organization is set in backend for email notifications
+        if (user.organization) {
+          setCurrentOrg(user.organization);
+          
+          try {
+            const response = await fetch('http://127.0.0.1:8001/set-organization', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                organization: user.organization
+              })
+            });
+            
+            if (response.ok) {
+              console.log('✅ Monitoring - Organization set successfully:', user.organization);
+            } else {
+              console.error('❌ Monitoring - Failed to set organization:', user.organization);
+            }
+          } catch (error) {
+            console.error('❌ Monitoring - Error setting organization:', error);
+          }
+        }
+      }
+    };
+    fetchUser();
+  }, [navigate]);
 
   const handleLogout = () => {
     authService.signout();
     navigate('/login');
   };
+
+  // Fullscreen functions
+  const toggleFullscreen = () => {
+    setIsFullscreen(!isFullscreen);
+  };
+
+  const exitFullscreen = () => {
+    setIsFullscreen(false);
+  };
+
+  // Zoom functions
+  const zoomIn = () => {
+    setZoomLevel(prev => Math.min(prev + 0.25, 3));
+  };
+
+  const zoomOut = () => {
+    setZoomLevel(prev => Math.max(prev - 0.25, 0.5));
+  };
+
+  const resetZoom = () => {
+    setZoomLevel(1);
+  };
+
+  // Handle Escape key for fullscreen exit
+  useEffect(() => {
+    const handleKeyPress = (e) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        exitFullscreen();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyPress);
+    return () => document.removeEventListener('keydown', handleKeyPress);
+  }, [isFullscreen]);
 
   // Fetch initial camera status
   useEffect(() => {
@@ -27,6 +168,7 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
       try {
         const response = await axios.get('http://127.0.0.1:8001/camera/status');
         setCameraEnabled(response.data.enabled);
+        setStreamKey(Date.now());
       } catch (err) {
         console.error('Failed to fetch camera status:', err);
       }
@@ -39,6 +181,7 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
       setIsLoading(true);
       const response = await axios.post('http://127.0.0.1:8001/camera/toggle');
       setCameraEnabled(response.data.enabled);
+      setStreamKey(Date.now()); // Update stream key only when camera is toggled
     } catch (err) {
       console.error('Failed to toggle camera:', err);
       alert('فشل التحكم في الكاميرا');
@@ -47,19 +190,8 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
     }
   };
 
-  const toggleNotifications = () => {
-    setShowNotifications(!showNotifications);
-  };
-
-  const handleNotificationClick = () => {
-    setShowNotifications(false);
-    // Navigate to Dashboard with hash
-    navigate('/Dashboard#events-table');
-  };
-
   // Scroll to events table after navigation completes
   useEffect(() => {
-    // This effect will run when component mounts or when route changes
     const checkAndScroll = () => {
       if (window.location.pathname === '/Dashboard' && window.location.hash === '#events-table') {
         const timeout = setTimeout(() => {
@@ -74,11 +206,15 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
     };
 
     checkAndScroll();
-  }, []); // Empty dependency array - this will run when component mounts
+  }, []); 
 
-  const getPendingEvents = () => {
-    return events.filter(event => event.status === 'قيد الانتظار').slice(0, 5);
-  };
+  useEffect(() => {
+    localStorage.setItem('monitoringSearchQuery', searchQuery);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    localStorage.setItem('monitoringSortBy', sortBy);
+  }, [sortBy]);
 
   const filteredEvents = events
     .filter(event =>
@@ -94,7 +230,7 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
         const scoreB = parseFloat(b.confidence) || 0;
         return scoreB - scoreA;
       } else if (sortBy === 'time') {
-        return new Date(b.id) - new Date(a.id); // Assuming id is timestamp
+        return new Date(b.id) - new Date(a.id); 
       } else if (sortBy === 'location') {
         return a.location.localeCompare(b.location);
       }
@@ -102,79 +238,8 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
     });
 
   return (
-    <div className="monitoring-page">
-      {/* --- Navbar --- */}
-      <header className="hero-header">
-        <div className="hero-header__brand">
-          <img src={logoImage} alt="" className="hero-header__logo-icon" aria-hidden />
-          <span className="hero-header__brand-name">حارس ذكي</span>
-        </div>
-        <nav className="hero-header__nav">
-          <Link to="/" className="hero-header__link">الرئيسية</Link>
-          <Link to="/Dashboard" className="hero-header__link">لوحة التحكم</Link>
-          {currentUser && currentUser.role === 'admin' && currentUser.email !== 'admin@smartguard.com' && (
-            <Link to="/organization-staff" className="hero-header__link">موظفو المنظمة</Link>
-          )}
-          <Link to="/Monitoring" className="hero-header__link" style={{color: '#8b5cf6'}}>نظام المراقبة</Link>
-        </nav>
-        <div className="hero-header__actions">
-          <div className={`ws-status-indicator ${wsConnected ? 'connected' : isWsConnecting ? 'connecting' : 'disconnected'}`}>
-            <span className="ws-status-dot"></span>
-            <span className="ws-status-text">
-              {wsConnected ? 'متصل بنظام التنبيهات' : isWsConnecting ? 'جاري الاتصال...' : 'فشل الاتصال بالنظام'}
-            </span>
-          </div>
-          <div className="notification-dropdown">
-            <button 
-              type="button" 
-              className="hero-header__icon-btn" 
-              aria-label="الإشعارات"
-              onClick={toggleNotifications}
-            >
-              <span className="hero-header__bell-icon" />
-              {unreadCount > 0 && (
-                <span className="hero-header__badge" aria-label={`${unreadCount} إشعارات جديدة`}>
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
-            </button>
-            
-            {showNotifications && unreadCount > 0 && (
-              <div className="notification-dropdown__menu">
-                <div className="notification-dropdown__header">
-                  <h4>الإشعارات الجديدة</h4>
-                  <span className="notification-dropdown__count">{unreadCount} إشعارات</span>
-                </div>
-                <div className="notification-dropdown__list">
-                  {getPendingEvents().map(event => (
-                    <button 
-                      key={event.id}
-                      className="notification-dropdown__item"
-                      onClick={handleNotificationClick}
-                    >
-                      <div className="notification-dropdown__location">{event.location}</div>
-                      <div className="notification-dropdown__time">{event.datetime}</div>
-                    </button>
-                  ))}
-                </div>
-                <div className="notification-dropdown__footer">
-                  <button 
-                    className="notification-dropdown__view-all"
-                    onClick={handleNotificationClick}
-                  >
-                    عرض جميع الإشعارات
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-          <button onClick={handleLogout} className="hero-header__login" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
-            تسجيل الخروج
-          </button>
-        </div>
-      </header>
-
-      {/* --- Hero Section --- */}
+    <div className="dashboard-page">
+      <Navbar currentPage="monitoring" showBell={true} unreadCount={unreadCount} />
       <section className="monitoring-hero">
         <h1 className="monitoring-hero__title">نظام المراقبة المباشر</h1>
         <p className="monitoring-hero__subtitle">مراقبة مباشرة على مدار الساعة بتقنية الذكاء الاصطناعي</p>
@@ -185,29 +250,115 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
       </section>
       
       <div className="monitoring-content">
-        <div className="section-header-row">
-          <h2 className="section-title">البث المباشر للكاميرات</h2>
-          <div className="sorting-controls">
-            <span className="sorting-label">ترتيب حسب:</span>
-            <select 
-              className="sorting-select" 
-              value={sortBy} 
-              onChange={(e) => setSortBy(e.target.value)}
-            >
-              <option value="score">الدقة (الأعلى أولاً)</option>
-              <option value="time">الوقت (الأحدث أولاً)</option>
-              <option value="location">الموقع (أبجدياً)</option>
-            </select>
-          </div>
-        </div>
+        <h2 className="section-title" style={{ margin: '2rem 0' }}>البث المباشر للكاميرات</h2>
         
-        <div className="camera-grid">
+        <div className="camera-grid" style={{
+          display: isFullscreen ? 'block' : 'grid',
+          position: isFullscreen ? 'fixed' : 'relative',
+          top: isFullscreen ? '0' : 'auto',
+          left: isFullscreen ? '0' : 'auto',
+          width: isFullscreen ? '100vw' : 'auto',
+          height: isFullscreen ? '100vh' : 'auto',
+          zIndex: isFullscreen ? 9999 : 'auto',
+          backgroundColor: isFullscreen ? 'black' : 'transparent'
+        }}>
           {/* Main Camera View */}
-          <div className="camera-main">
-            <div className="camera-card camera-card--large">
+          <div className="camera-main" style={{
+            display: isFullscreen ? 'flex' : 'block',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: isFullscreen ? '100vh' : 'auto'
+          }}>
+            <div className="camera-card" style={{
+              width: isFullscreen ? '100%' : 'auto',
+              height: isFullscreen ? '100%' : 'auto',
+              maxWidth: isFullscreen ? '100vw' : 'none',
+              maxHeight: isFullscreen ? '100vh' : 'none'
+            }}>
               <div className="camera-header">
                 <h3 className="camera-title">الكاميرا الرئيسية - مدخل الجامعة</h3>
                 <div className="camera-header__actions">
+                  {/* Zoom Controls */}
+                  <div className="zoom-controls" style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
+                    <button 
+                      className="zoom-btn"
+                      onClick={zoomOut}
+                      disabled={zoomLevel <= 0.5}
+                      title="تصغير"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        color: 'white',
+                        borderRadius: '4px',
+                        padding: '0.25rem 0.5rem',
+                        cursor: zoomLevel > 0.5 ? 'pointer' : 'not-allowed',
+                        fontSize: '0.875rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      −
+                    </button>
+                    <span style={{ 
+                      color: 'white', 
+                      fontSize: '0.75rem', 
+                      minWidth: '2rem', 
+                      textAlign: 'center' 
+                    }}>
+                      {Math.round(zoomLevel * 100)}%
+                    </span>
+                    <button 
+                      className="zoom-btn"
+                      onClick={zoomIn}
+                      disabled={zoomLevel >= 3}
+                      title="تكبير"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        color: 'white',
+                        borderRadius: '4px',
+                        padding: '0.25rem 0.5rem',
+                        cursor: zoomLevel < 3 ? 'pointer' : 'not-allowed',
+                        fontSize: '0.875rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
+                  
+                  {/* Fullscreen Toggle */}
+                  <button 
+                    className="fullscreen-btn"
+                    onClick={toggleFullscreen}
+                    title={isFullscreen ? "خروج من ملء الشاشة" : "ملء الشاشة"}
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.1)',
+                      border: '1px solid rgba(255, 255, 255, 0.2)',
+                      color: 'white',
+                      borderRadius: '4px',
+                      padding: '0.5rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginLeft: '0.5rem'
+                    }}
+                  >
+                    {isFullscreen ? (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+                      </svg>
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                      </svg>
+                    )}
+                  </button>
+
                   <button 
                     className={`camera-toggle-btn ${cameraEnabled ? 'enabled' : 'disabled'}`}
                     onClick={toggleCamera}
@@ -239,137 +390,153 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
                   </span>
                 </div>
               </div>
-              <div className="camera-view">
-                {/* Live camera feed from backend */}
-                <img 
-                  src={`http://127.0.0.1:8001/stream/mjpeg?t=${Date.now()}`} 
-                  alt="Live Camera Feed" 
-                  className="camera-feed"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.nextSibling.style.display = 'block';
-                  }}
-                  onLoad={(e) => {
-                    e.target.style.display = 'block';
-                    if (e.target.nextSibling) {
-                      e.target.nextSibling.style.display = 'none';
-                    }
-                  }}
+              <div className="camera-view" style={{
+                position: 'relative',
+                overflow: 'hidden',
+                transform: `scale(${zoomLevel})`,
+                transformOrigin: 'center',
+                transition: 'transform 0.3s ease'
+              }}>
+                {isFullscreen && (
+                  <button
+                    className="fullscreen-close-btn"
+                    onClick={exitFullscreen}
+                    title="خروج من ملء الشاشة (ESC)"
+                    style={{
+                      position: 'absolute',
+                      top: '1rem',
+                      right: '1rem',
+                      background: 'rgba(0, 0, 0, 0.7)',
+                      border: 'none',
+                      color: 'white',
+                      borderRadius: '50%',
+                      width: '3rem',
+                      height: '3rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      zIndex: 1000,
+                      fontSize: '1.5rem',
+                      fontWeight: 'bold'
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
+                <CameraFeed 
+                  streamKey={streamKey} 
+                  handleCameraLoad={handleCameraLoad}
+                  handleCameraError={handleCameraError}
                 />
-                {/* Placeholder for camera feed (shown if feed fails) */}
-                <div className="camera-placeholder" style={{display: 'none'}}>
-                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                  </svg>
-                  <p>البث المباشر غير متوفر حالياً...</p>
-                </div>
               </div>
               <div className="camera-footer">
-                <span className="camera-time">آخر تحديث: الآن</span>
-                <div className="camera-controls">
-                  <button className="control-btn" title="تكبير">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="11" cy="11" r="8" />
-                      <path d="m21 21-4.35-4.35" />
-                      <line x1="11" y1="8" x2="11" y2="14" />
-                      <line x1="8" y1="11" x2="14" y2="11" />
-                    </svg>
-                  </button>
-                  <button className="control-btn" title="التقاط صورة">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                      <circle cx="8.5" cy="8.5" r="1.5" />
-                      <polyline points="21 15 16 10 5 21" />
-                    </svg>
-                  </button>
-                  <button className="control-btn" title="ملء الشاشة">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-                    </svg>
-                  </button>
-                </div>
+                <span className="camera-time">
+                  {cameraEnabled && cameraStatus === 'online' ? (
+                    <>
+                      <span className="status-dot--online" style={{ color: '#22c55e' }}>●</span> {' '}
+                      {new Date().toLocaleString('ar-SA', { 
+                        hour: '2-digit', 
+                        minute: '2-digit', 
+                        second: '2-digit',
+                        hour12: false 
+                      })}
+                    </>
+                  ) : (
+                    <>
+                      <span className="status-dot--offline" style={{ color: '#ef4444' }}>●</span> {' '}
+                      <span style={{ color: '#ef4444' }}>آخر ظهور: </span>
+                      {lastCameraTime ? 
+                        lastCameraTime.toLocaleString('ar-SA', { 
+                          hour: '2-digit', 
+                          minute: '2-digit', 
+                          second: '2-digit',
+                          hour12: false 
+                        }) : 
+                        'غير متوفر'
+                      }
+                    </>
+                  )}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Additional Camera Thumbnails */}
-          <div className="camera-sidebar">
+          {/* Sidebar Cameras */}
+          {!isFullscreen && (
+            <div className="camera-sidebar">
+            {/* Camera 2 - المسرح */}
             <div className="camera-card camera-card--small">
               <div className="camera-header">
-                <h4 className="camera-title--small">كاميرا 2 - الممر</h4>
-                <span className="live-indicator live-indicator--small">
+                <h4 className="camera-title--small">كاميرا 2: المسرح</h4>
+                <span className="live-indicator live-indicator--small inactive">
                   <span className="live-dot"></span>
                 </span>
               </div>
               <div className="camera-view camera-view--small">
-                <div className="camera-placeholder camera-placeholder--small">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                  </svg>
-                </div>
+                <img 
+                  src={theatreImage} 
+                  alt="المسرح" 
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    borderRadius: '8px'
+                  }} 
+                />
               </div>
             </div>
 
+            {/* Camera 3 - الملعب */}
             <div className="camera-card camera-card--small">
               <div className="camera-header">
-                <h4 className="camera-title--small">كاميرا 3 - الساحة</h4>
-                <span className="live-indicator live-indicator--small">
+                <h4 className="camera-title--small">كاميرا 3: الملعب</h4>
+                <span className="live-indicator live-indicator--small inactive">
                   <span className="live-dot"></span>
                 </span>
               </div>
               <div className="camera-view camera-view--small">
-                <div className="camera-placeholder camera-placeholder--small">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                  </svg>
-                </div>
+                <img 
+                  src={playgroundImage} 
+                  alt="الملعب" 
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    borderRadius: '8px'
+                  }} 
+                />
               </div>
             </div>
 
+            {/* Camera 4 - المكتبة */}
             <div className="camera-card camera-card--small">
               <div className="camera-header">
-                <h4 className="camera-title--small">كاميرا 4 - المدرج 1</h4>
-                <span className="live-indicator live-indicator--small">
+                <h4 className="camera-title--small">كاميرا 4: المكتبة</h4>
+                <span className="live-indicator live-indicator--small inactive">
                   <span className="live-dot"></span>
                 </span>
               </div>
               <div className="camera-view camera-view--small">
-                <div className="camera-placeholder camera-placeholder--small">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                  </svg>
-                </div>
+                <img 
+                  src={libraryImage} 
+                  alt="المكتبة" 
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    borderRadius: '8px'
+                  }} 
+                />
               </div>
             </div>
           </div>
+          )}
         </div>
 
         {/* --- Events Log --- */}
-        <h2 className="section-title">سجلات الأحداث والبحث</h2>
+        <h2 className="section-title" style={{ margin: '2rem 0' }}>سجلات الأحداث والبحث</h2>
         <div className="events-section">
-          <div className="search-bar">
-            <button className="search-btn">
-              <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.35-4.35" />
-              </svg>
-              بحث
-            </button>
-            <div className="search-input-wrapper">
-              <input 
-                type="text" 
-                className="search-input" 
-                placeholder="البحث حسب التاريخ أو الموقع أو الكلمة الرئيسية..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-          </div>
-
           <table className="events-table">
             <thead>
               <tr>
@@ -377,36 +544,34 @@ function Monitoring({ events = [], unreadCount = 0, wsConnected = false, isWsCon
                 <th>التاريخ والوقت</th>
                 <th>الحالة</th>
                 <th>الدقة</th>
-                <th>النوع</th>
+                <th>النموذج</th>
               </tr>
             </thead>
             <tbody>
-              {filteredEvents.length > 0 ? (
-                filteredEvents.map((event) => (
-                  <tr key={event.id} className={`row-${event.severity || 'normal'}`}>
-                    <td>{event.location}</td>
-                    <td>{event.datetime}</td>
-                    <td>
-                      <span className={`status-badge status-badge--${event.severity || 'normal'}`}>
-                        {event.status}
-                      </span>
-                    </td>
-                    <td>{event.confidence || '-'}</td>
-                    <td>
-                      <span className={`model-tag ${event.severity === 'emergency' ? 'model-tag--emergency' : event.severity === 'high' ? 'model-tag--fight' : 'model-tag--keras'}`}>
-                        {event.modelUsed}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              ) : (
+              {filteredEvents.length > 0 ? filteredEvents.map((event, index) => (
+                <tr key={event.id || index}>
+                  <td>{event.location}</td>
+                  <td>{event.datetime}</td>
+                  <td>
+                    <span className={`status-badge status-badge--${event.severity || 'normal'}`}>
+                      {event.status}
+                    </span>
+                  </td>
+                  <td>{event.confidence || '-'}</td>
+                  <td>
+                    <span className={`model-tag ${event.severity === 'emergency' ? 'model-tag--emergency' : event.severity === 'high' ? 'model-tag--fight' : 'model-tag--keras'}`}>
+                      {event.status === 'طبيعي' ? 'Normal Detection' : 'Abnormal Detection'}
+                    </span>
+                  </td>
+                </tr>
+              )) : (
                 <tr>
                   <td colSpan="5" style={{ textAlign: 'center', color: '#94a3b8', padding: '2rem' }}>
-                    بانتظار اكتشاف أحداث من النموذج الحقيقي...
+                    لا توجد نتائج
                   </td>
                 </tr>
               )}
-              </tbody>
+            </tbody>
           </table>
         </div>
       </div>
